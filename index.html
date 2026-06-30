@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyFlow | Real-Time Weather Intelligence</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styling Sheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="theme-default">
+  
+  <!-- Dynamic Background Overlay for Ambient Atmosphere -->
+  <div class="ambient-background"></div>
+  
+  <div class="app-container">
+    
+    <!-- Top Brand & Search Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-wrapper">
+          <i data-lucide="cloud-lightning" class="brand-logo"></i>
+        </div>
+        <div class="brand-text">
+          <h1>SkyFlow</h1>
+          <p>Weather Intelligence</p>
+        </div>
+      </div>
+      
+      <div class="search-container">
+        <form id="search-form" autocomplete="off">
+          <div class="search-input-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Search for a city..." 
+              aria-label="Search city"
+              required
+            >
+            <button type="button" id="clear-search" class="clear-btn hidden" aria-label="Clear search">
+              <i data-lucide="x"></i>
+            </button>
+            <button type="submit" class="submit-btn" aria-label="Submit search">
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+          
+          <!-- Autocomplete Dropdown suggestions -->
+          <div id="suggestions-dropdown" class="suggestions-dropdown hidden"></div>
+        </form>
+      </div>
+
+      <!-- Quick Favorites / Recent Searches -->
+      <div class="quick-locations" id="quick-locations">
+        <span class="label">Recent:</span>
+        <div class="quick-chips" id="recent-chips">
+          <!-- chips added dynamically -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Error/Notification Banner -->
+    <div id="notification-banner" class="notification-banner hidden">
+      <div class="notification-content">
+        <i data-lucide="alert-triangle" class="error-icon"></i>
+        <span id="notification-message">City not found. Please try again.</span>
+      </div>
+      <button class="close-notification" id="close-notification">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- Main Dashboard Layout -->
+    <main class="dashboard-grid" id="dashboard-main">
+      
+      <!-- Left Column: Primary Weather Overview -->
+      <section class="main-card-wrapper glass-panel">
+        <!-- Loading Skeleton (Shown during fetch) -->
+        <div class="skeleton-loader current-skeleton hidden">
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-temp"></div>
+          <div class="skeleton skeleton-desc"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-meta"></div>
+        </div>
+
+        <!-- Real Content -->
+        <div class="current-weather-content" id="current-weather">
+          <div class="meta-row">
+            <div class="location-info">
+              <h2 id="location-name">London</h2>
+              <span id="country-code" class="country-tag">GB</span>
+            </div>
+            <div class="time-info">
+              <span id="local-time">Tuesday, 12:30 PM</span>
+            </div>
+          </div>
+
+          <div class="weather-visual">
+            <div class="weather-icon-large-container">
+              <div class="weather-icon-glow" id="weather-glow"></div>
+              <!-- Weather SVG dynamically updated or icon -->
+              <i data-lucide="cloud-sun" class="weather-icon-large" id="main-weather-icon"></i>
+            </div>
+            <div class="temperature-container">
+              <span class="temp-val" id="temp-value">21</span>
+              <span class="temp-unit">°C</span>
+            </div>
+          </div>
+
+          <div class="condition-description">
+            <h3 id="weather-description">Partly Cloudy</h3>
+            <p id="feels-like-container">Feels like <span id="feels-like-temp">22</span>°C</p>
+          </div>
+
+          <hr class="divider">
+
+          <div class="day-stats-summary">
+            <div class="stat-pill">
+              <i data-lucide="arrow-up" class="high-icon"></i>
+              <span>High: <strong id="temp-max">24°C</strong></span>
+            </div>
+            <div class="stat-pill">
+              <i data-lucide="arrow-down" class="low-icon"></i>
+              <span>Low: <strong id="temp-min">15°C</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Meteorological Detail Grid -->
+      <section class="details-section">
+        <h3 class="section-title">Meteorological Details</h3>
+        <div class="details-grid">
+          
+          <!-- Card 1: Humidity -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span class="detail-label">Humidity</span>
+              <i data-lucide="droplets" class="detail-icon color-humidity"></i>
+            </div>
+            <div class="detail-value" id="val-humidity">64%</div>
+            <div class="detail-meta">
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-humidity" style="width: 64%;"></div>
+              </div>
+              <span id="desc-humidity">Optimal relative moisture</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Wind -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span class="detail-label">Wind Velocity</span>
+              <i data-lucide="wind" class="detail-icon color-wind"></i>
+            </div>
+            <div class="detail-value" id="val-wind">12 km/h</div>
+            <div class="detail-meta">
+              <div class="wind-dir-indicator">
+                <i data-lucide="navigation-2" id="wind-dir-arrow"></i>
+                <span id="val-wind-direction">NE (45°)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: UV Index -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span class="detail-label">UV Radiation</span>
+              <i data-lucide="sun" class="detail-icon color-uv"></i>
+            </div>
+            <div class="detail-value" id="val-uv">4.2</div>
+            <div class="detail-meta">
+              <div class="uv-track">
+                <div class="uv-marker" id="marker-uv" style="left: 42%;"></div>
+              </div>
+              <span id="desc-uv">Moderate exposure risk</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Pressure -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span class="detail-label">Atmospheric Pressure</span>
+              <i data-lucide="gauge" class="detail-icon color-pressure"></i>
+            </div>
+            <div class="detail-value" id="val-pressure">1013 hPa</div>
+            <div class="detail-meta">
+              <span id="desc-pressure">Standard Sea Level Pressure</span>
+            </div>
+          </div>
+
+          <!-- Card 5: Sunrise & Sunset -->
+          <div class="detail-card glass-panel span-2-mobile">
+            <div class="detail-header">
+              <span class="detail-label">Solar Schedule</span>
+              <i data-lucide="sunrise" class="detail-icon color-sun"></i>
+            </div>
+            <div class="solar-schedule">
+              <div class="solar-item">
+                <i data-lucide="sunrise"></i>
+                <div>
+                  <span class="solar-label">Sunrise</span>
+                  <span class="solar-time" id="val-sunrise">05:42 AM</span>
+                </div>
+              </div>
+              <div class="solar-item">
+                <i data-lucide="sunset"></i>
+                <div>
+                  <span class="solar-label">Sunset</span>
+                  <span class="solar-time" id="val-sunset">08:58 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: Cloud Cover & Rain -->
+          <div class="detail-card glass-panel">
+            <div class="detail-header">
+              <span class="detail-label">Cloud Cover</span>
+              <i data-lucide="cloud" class="detail-icon color-cloud"></i>
+            </div>
+            <div class="detail-value" id="val-cloud">45%</div>
+            <div class="detail-meta">
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-cloud" style="width: 45%;"></div>
+              </div>
+              <span id="desc-cloud">Partly cloudy sky</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Bottom Panel 1: Hourly Forecast (Horizontal Timeline) -->
+      <section class="hourly-forecast-section glass-panel">
+        <div class="section-header-flex">
+          <h3 class="section-title">24-Hour Horizon</h3>
+          <span class="section-subtitle">Local times</span>
+        </div>
+        
+        <div class="hourly-scroll-container" id="hourly-container">
+          <!-- hourly items added dynamically -->
+        </div>
+      </section>
+
+      <!-- Bottom Panel 2: 7-Day Forecast (Vertical Timeline) -->
+      <section class="weekly-forecast-section glass-panel">
+        <h3 class="section-title">7-Day Meteorological Outlook</h3>
+        <div class="weekly-list" id="weekly-container">
+          <!-- weekly items added dynamically -->
+        </div>
+      </section>
+
+    </main>
+    
+    <!-- Footer credits -->
+    <footer class="app-footer">
+      <p>Data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> API. Designed with premium responsive glassmorphism.</p>
+    </footer>
+  </div>
+
+  <!-- JavaScript Application Entry -->
+  <script src="app.js"></script>
+</body>
+</html>
